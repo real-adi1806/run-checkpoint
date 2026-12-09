@@ -1,0 +1,240 @@
+{
+  "when": "2026-12-07 18:40",
+  "frames": 40,
+  "kill_after": 24,
+  "versions": {
+    "python": "3.13.16",
+    "make": "GNU Make 3.81",
+    "doit": "0.37.0",
+    "joblib": "1.6.0",
+    "snakemake": "9.27.2",
+    "dvc": "3.67.1",
+    "prefect": "3.9.6",
+    "redun": "0.51.1"
+  },
+  "results": {
+    "make (SIGTERM)": {
+      "kill": {
+        "signal": "SIGTERM",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 16,
+        "rerun_secs": 5.39,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 13.85,
+        "rendered_on_rerun": 1,
+        "rerun_secs": 0.38,
+        "broken_after": 1
+      }
+    },
+    "make (SIGKILL)": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 15,
+        "rerun_secs": 5.03,
+        "rerun_exit": 0,
+        "broken_after": 1
+      },
+      "damage": {
+        "full_run_secs": 14.41,
+        "rendered_on_rerun": 1,
+        "rerun_secs": 0.37,
+        "broken_after": 1
+      }
+    },
+    "doit": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 40,
+        "rerun_secs": 12.86,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 12.1,
+        "rendered_on_rerun": 1,
+        "rerun_secs": 0.45,
+        "broken_after": 1
+      }
+    },
+    "doit --backend sqlite3": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 40,
+        "rerun_secs": 11.95,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 11.92,
+        "rendered_on_rerun": 1,
+        "rerun_secs": 0.44,
+        "broken_after": 1
+      }
+    },
+    "doit --backend json": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 40,
+        "rerun_secs": 11.07,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 10.82,
+        "rendered_on_rerun": 1,
+        "rerun_secs": 0.36,
+        "broken_after": 1
+      }
+    },
+    "snakemake --rerun-incomplete": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 1,
+        "manual_step": "snakemake --unlock all",
+        "rendered_on_rerun": 16,
+        "rerun_secs": 6.66,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 14.92,
+        "rendered_on_rerun": 1,
+        "rerun_secs": 1.75,
+        "broken_after": 1
+      }
+    },
+    "dvc repro": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 16,
+        "rerun_secs": 5.78,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 13.65,
+        "rendered_on_rerun": 0,
+        "rerun_secs": 0.46,
+        "broken_after": 0
+      }
+    },
+    "joblib.Memory": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 16,
+        "rerun_secs": 4.81,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 11.51,
+        "rendered_on_rerun": 0,
+        "rerun_secs": 0.08,
+        "broken_after": 2
+      }
+    },
+    "prefect task cache (INPUTS)": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 16,
+        "rerun_secs": 6.73,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 15.32,
+        "rendered_on_rerun": 0,
+        "rerun_secs": 2.6,
+        "broken_after": 2
+      }
+    },
+    "redun (File outputs)": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 17,
+        "rerun_secs": 4.14,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 9.67,
+        "rendered_on_rerun": 2,
+        "rerun_secs": 0.87,
+        "broken_after": 0
+      }
+    },
+    "skip if file exists": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 15,
+        "rerun_secs": 3.9,
+        "rerun_exit": 0,
+        "broken_after": 1
+      },
+      "damage": {
+        "full_run_secs": 10.84,
+        "rendered_on_rerun": 1,
+        "rerun_secs": 0.32,
+        "broken_after": 1
+      }
+    },
+    "run-checkpoint (library)": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 16,
+        "rerun_secs": 4.25,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 10.46,
+        "rendered_on_rerun": 2,
+        "rerun_secs": 0.51,
+        "broken_after": 0
+      }
+    },
+    "run-checkpoint (CLI loop)": {
+      "kill": {
+        "signal": "SIGKILL",
+        "finished_before_kill": 24,
+        "first_rerun_exit": 0,
+        "rendered_on_rerun": 16,
+        "rerun_secs": 5.99,
+        "rerun_exit": 0,
+        "broken_after": 0
+      },
+      "damage": {
+        "full_run_secs": 13.11,
+        "rendered_on_rerun": 2,
+        "rerun_secs": 1.93,
+        "broken_after": 0
+      }
+    }
+  },
+  "redun_run": "added 2026-12-07 23:51 with the same harness, python 3.12.15"
+}

@@ -1,0 +1,165 @@
+{
+  "files": 15,
+  "whole_files_ok": 15,
+  "cuts_tested": 18781,
+  "cuts_caught": 18702,
+  "seconds": 1.01,
+  "rows": [
+    {
+      "file": "bundle.zip",
+      "kind": "zip",
+      "bytes": 885,
+      "whole_file_ok": true,
+      "cuts_tested": 884,
+      "cuts_caught": 884,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "clip-faststart.mp4",
+      "kind": "mp4",
+      "bytes": 2860,
+      "whole_file_ok": true,
+      "cuts_tested": 2859,
+      "cuts_caught": 2859,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "clip.mov",
+      "kind": "mp4",
+      "bytes": 4650,
+      "whole_file_ok": true,
+      "cuts_tested": 430,
+      "cuts_caught": 430,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "clip.mp4",
+      "kind": "mp4",
+      "bytes": 2860,
+      "whole_file_ok": true,
+      "cuts_tested": 2859,
+      "cuts_caught": 2859,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "pattern-progressive.jpg",
+      "kind": "jpeg",
+      "bytes": 1529,
+      "whole_file_ok": true,
+      "cuts_tested": 1528,
+      "cuts_caught": 1528,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "pattern.gif",
+      "kind": "gif",
+      "bytes": 3585,
+      "whole_file_ok": true,
+      "cuts_tested": 429,
+      "cuts_caught": 429,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "pattern.heic",
+      "kind": "heif",
+      "bytes": 1342,
+      "whole_file_ok": true,
+      "cuts_tested": 1341,
+      "cuts_caught": 1341,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "pattern.jpg",
+      "kind": "jpeg",
+      "bytes": 1699,
+      "whole_file_ok": true,
+      "cuts_tested": 1698,
+      "cuts_caught": 1698,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "pattern.pdf",
+      "kind": "pdf",
+      "bytes": 2463,
+      "whole_file_ok": true,
+      "cuts_tested": 2462,
+      "cuts_caught": 2462,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "pattern.png",
+      "kind": "png",
+      "bytes": 442,
+      "whole_file_ok": true,
+      "cuts_tested": 441,
+      "cuts_caught": 441,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "pattern.webp",
+      "kind": "webp",
+      "bytes": 770,
+      "whole_file_ok": true,
+      "cuts_tested": 769,
+      "cuts_caught": 769,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "records.json",
+      "kind": "json",
+      "bytes": 1231,
+      "whole_file_ok": true,
+      "cuts_tested": 1230,
+      "cuts_caught": 1230,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "records.jsonl",
+      "kind": "jsonl",
+      "bytes": 1180,
+      "whole_file_ok": true,
+      "cuts_tested": 1179,
+      "cuts_caught": 1100,
+      "missed_at_lengths": [
+        27,
+        28,
+        55,
+        56,
+        83,
+        84,
+        111,
+        112,
+        139,
+        140,
+        167,
+        168,
+        195,
+        196,
+        223,
+        224,
+        251,
+        252,
+        279,
+        280
+      ]
+    },
+    {
+      "file": "records.jsonl.gz",
+      "kind": "gzip",
+      "bytes": 241,
+      "whole_file_ok": true,
+      "cuts_tested": 240,
+      "cuts_caught": 240,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "tone.wav",
+      "kind": "wav",
+      "bytes": 26538,
+      "whole_file_ok": true,
+      "cuts_tested": 432,
+      "cuts_caught": 432,
+      "missed_at_lengths": []
+    }
+  ]
+}

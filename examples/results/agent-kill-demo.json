@@ -1,0 +1,39 @@
+{
+  "when": "2026-12-07 18:32",
+  "python": "3.15.0",
+  "system": "Darwin",
+  "model": "haiku via claude -p",
+  "steps": 8,
+  "kill_after": 5,
+  "total_model_calls_started": 23,
+  "results": {
+    "none": {
+      "before_kill": {
+        "secs": 10.88,
+        "answers_saved": 5,
+        "calls_started": 6,
+        "cost_usd": 0.001374
+      },
+      "resume": {
+        "secs": 16.72,
+        "calls_started": 8,
+        "cost_usd": 0.000812,
+        "broken_answers_after": 0
+      }
+    },
+    "ckpt": {
+      "before_kill": {
+        "secs": 11.7,
+        "answers_saved": 5,
+        "calls_started": 6,
+        "cost_usd": 0.001365
+      },
+      "resume": {
+        "secs": 6.21,
+        "calls_started": 3,
+        "cost_usd": 0.00052,
+        "broken_answers_after": 0
+      }
+    }
+  }
+}

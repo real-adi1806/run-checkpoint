@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "run-checkpoint"
+version = "0.1.0"
+description = "Resume a long multi-step job after a crash: skip steps whose outputs still check out, redo the rest."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["checkpoint", "resume", "crash", "pipeline", "agents", "truncated files"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/real-adi1806/run-checkpoint"
+Repository = "https://github.com/real-adi1806/run-checkpoint"
+Issues = "https://github.com/real-adi1806/run-checkpoint/issues"
+
+[project.scripts]
+run-checkpoint = "run_checkpoint.cli:main"
+
+[tool.setuptools]
+packages = ["run_checkpoint"]

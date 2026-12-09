@@ -1,0 +1,108 @@
+{
+  "when": "2026-12-07 18:41",
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "killed_files": 7,
+  "killed_files_flagged": 6,
+  "finished_files": 7,
+  "finished_files_flagged": 0,
+  "rows": {
+    "clip.mp4": {
+      "killed": {
+        "writer_still_running_at_kill": true,
+        "bytes": 1835056,
+        "flagged": true,
+        "reason": "no moov box (writer did not finish; file will not open)"
+      },
+      "finished": {
+        "ffmpeg_exit": 0,
+        "bytes": 336041,
+        "flagged": false,
+        "reason": "complete"
+      }
+    },
+    "clip-faststart.mp4": {
+      "killed": {
+        "writer_still_running_at_kill": true,
+        "bytes": 1835056,
+        "flagged": true,
+        "reason": "no moov box (writer did not finish; file will not open)"
+      },
+      "finished": {
+        "ffmpeg_exit": 0,
+        "bytes": 336041,
+        "flagged": false,
+        "reason": "complete"
+      }
+    },
+    "clip.mov": {
+      "killed": {
+        "writer_still_running_at_kill": true,
+        "bytes": 107479076,
+        "flagged": true,
+        "reason": "no moov box (writer did not finish; file will not open)"
+      },
+      "finished": {
+        "ffmpeg_exit": 0,
+        "bytes": 1626157,
+        "flagged": false,
+        "reason": "complete"
+      }
+    },
+    "clip.m4a": {
+      "killed": {
+        "writer_still_running_at_kill": true,
+        "bytes": 2359340,
+        "flagged": true,
+        "reason": "no moov box (writer did not finish; file will not open)"
+      },
+      "finished": {
+        "ffmpeg_exit": 0,
+        "bytes": 18889,
+        "flagged": false,
+        "reason": "complete"
+      }
+    },
+    "anim.gif": {
+      "killed": {
+        "writer_still_running_at_kill": true,
+        "bytes": 10223616,
+        "flagged": true,
+        "reason": "file ends inside a block (cut short)"
+      },
+      "finished": {
+        "ffmpeg_exit": 0,
+        "bytes": 1076458,
+        "flagged": false,
+        "reason": "complete"
+      }
+    },
+    "tone.wav": {
+      "killed": {
+        "writer_still_running_at_kill": true,
+        "bytes": 90177536,
+        "flagged": true,
+        "reason": "RIFF size field was never filled in (writer did not finish)"
+      },
+      "finished": {
+        "ffmpeg_exit": 0,
+        "bytes": 192078,
+        "flagged": false,
+        "reason": "complete"
+      }
+    },
+    "clip.mkv": {
+      "killed": {
+        "writer_still_running_at_kill": true,
+        "bytes": 1572864,
+        "flagged": false,
+        "reason": "no end marker for this format; hash only"
+      },
+      "finished": {
+        "ffmpeg_exit": 0,
+        "bytes": 335688,
+        "flagged": false,
+        "reason": "no end marker for this format; hash only"
+      }
+    }
+  }
+}

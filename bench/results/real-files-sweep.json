@@ -1,0 +1,99 @@
+{
+  "files": 14475,
+  "flagged": 21,
+  "seconds": 10.5,
+  "by_extension": {
+    ".epub": {
+      "files": 1,
+      "flagged": 0
+    },
+    ".gif": {
+      "files": 138,
+      "flagged": 5
+    },
+    ".gz": {
+      "files": 3000,
+      "flagged": 0
+    },
+    ".heic": {
+      "files": 1740,
+      "flagged": 0
+    },
+    ".jar": {
+      "files": 304,
+      "flagged": 0
+    },
+    ".jpeg": {
+      "files": 39,
+      "flagged": 0
+    },
+    ".jpg": {
+      "files": 874,
+      "flagged": 0
+    },
+    ".json": {
+      "files": 3000,
+      "flagged": 0
+    },
+    ".jsonl": {
+      "files": 7,
+      "flagged": 0
+    },
+    ".m4a": {
+      "files": 899,
+      "flagged": 0
+    },
+    ".m4v": {
+      "files": 1,
+      "flagged": 0
+    },
+    ".mov": {
+      "files": 177,
+      "flagged": 0
+    },
+    ".mp4": {
+      "files": 34,
+      "flagged": 0
+    },
+    ".ndjson": {
+      "files": 1,
+      "flagged": 0
+    },
+    ".pdf": {
+      "files": 963,
+      "flagged": 0
+    },
+    ".png": {
+      "files": 3000,
+      "flagged": 0
+    },
+    ".tgz": {
+      "files": 2,
+      "flagged": 0
+    },
+    ".wav": {
+      "files": 171,
+      "flagged": 16
+    },
+    ".webp": {
+      "files": 31,
+      "flagged": 0
+    },
+    ".whl": {
+      "files": 12,
+      "flagged": 0
+    },
+    ".zip": {
+      "files": 81,
+      "flagged": 0
+    }
+  },
+  "flag_reasons": {
+    ".wav: does not start like a wav file": 16,
+    ".gif: does not start like a gif file": 4,
+    ".gif: file ends inside a block": 1
+  },
+  "passed_with_note": {
+    ".json: whole, but not strict JSON (comments, trailing commas or encoding)": 41
+  }
+}

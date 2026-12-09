@@ -261,7 +261,7 @@ cd run-checkpoint
 python -m unittest discover -s tests     # 65 tests, a few seconds
 ```
 
-No linter or formatter is configured. CI runs the same test command on Ubuntu with Python 3.9,
+No linter or formatter is configured. CI runs the same test command on Ubuntu with Python 3.10,
 3.12 and 3.13, and on macOS with Python 3.12 and 3.13.
 
 The tests include a job killed with SIGKILL in the middle of a step and restarted, every test file cut

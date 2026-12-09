@@ -1,10 +1,12 @@
 """False-alarm check: run check_file over whole files that tools on your machine shipped.
 
-Usage: python bench/real_files_sweep.py DIR [DIR ...] [--out results.json] [--per-ext 5000]
+Usage: python bench/real_files_sweep.py DIR [DIR ...] [--out results.json] [--per-ext 5000] [--list]
 
 Every file found is assumed whole (it came with an installed app or OS). Any file
-flagged is a false alarm unless it really is broken or mislabelled; the output
-groups flagged files by extension and reason, and stores no paths.
+flagged is a false alarm unless it really is broken or mislabelled. The output
+groups flagged files by extension and reason and keeps the first bytes of each, so
+a mislabelled file can be told from a cut one; it stores no paths. --list prints
+the path of each flagged file to the terminal so you can open it.
 """
 
 from __future__ import annotations
@@ -48,24 +50,33 @@ def main() -> None:
     parser.add_argument("roots", nargs="+")
     parser.add_argument("--per-ext", type=int, default=5000)
     parser.add_argument("--out", default=os.path.join(HERE, "results", "real-files-sweep.json"))
+    parser.add_argument("--list", action="store_true", help="print the path of each flagged file")
     args = parser.parse_args()
     started = time.time()
     seen = collections.Counter()
     flagged = collections.Counter()
     reasons = collections.Counter()
     notes = collections.Counter()
+    details = []
     for ext, path in walk(args.roots, args.per_ext):
         verdict = check_file(path)
         seen[ext] += 1
         if not verdict.ok:
             flagged[ext] += 1
             reasons[f"{ext}: {verdict.reason.split(' (')[0]}"] += 1
+            with open(path, "rb") as f:
+                head = f.read(8)
+            details.append({"ext": ext, "bytes": os.path.getsize(path), "starts_with": head.hex(),
+                            "reason": verdict.reason})
+            if args.list:
+                print(f"flagged: {path}  {verdict.reason}")
         elif verdict.reason != "complete":
             notes[f"{ext}: {verdict.reason}"] += 1
     summary = {"files": sum(seen.values()), "flagged": sum(flagged.values()),
                "seconds": round(time.time() - started, 1),
                "by_extension": {e: {"files": seen[e], "flagged": flagged[e]} for e in sorted(seen)},
-               "flag_reasons": dict(reasons.most_common()), "passed_with_note": dict(notes.most_common())}
+               "flag_reasons": dict(reasons.most_common()), "passed_with_note": dict(notes.most_common()),
+               "flagged_files": sorted(details, key=lambda d: (d["ext"], d["bytes"]))}
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w") as f:
         json.dump(summary, f, indent=2)

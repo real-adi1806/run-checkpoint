@@ -1,8 +1,12 @@
 {
-  "files": 14475,
-  "flagged": 21,
-  "seconds": 10.5,
+  "files": 15616,
+  "flagged": 6,
+  "seconds": 9.0,
   "by_extension": {
+    ".caf": {
+      "files": 1141,
+      "flagged": 1
+    },
     ".epub": {
       "files": 1,
       "flagged": 0
@@ -73,7 +77,7 @@
     },
     ".wav": {
       "files": 171,
-      "flagged": 16
+      "flagged": 0
     },
     ".webp": {
       "files": 31,
@@ -89,11 +93,51 @@
     }
   },
   "flag_reasons": {
-    ".wav: does not start like a wav file": 16,
     ".gif: does not start like a gif file": 4,
+    ".caf: file ends inside a block": 1,
     ".gif: file ends inside a block": 1
   },
   "passed_with_note": {
-    ".json: whole, but not strict JSON (comments, trailing commas or encoding)": 41
-  }
+    ".caf: data chunk has no size, so a cut inside it cannot be seen; hash only": 501,
+    ".json: whole, but not strict JSON (comments, trailing commas or encoding)": 41,
+    ".caf: no end marker for this format; hash only": 1
+  },
+  "flagged_files": [
+    {
+      "ext": ".caf",
+      "bytes": 167484,
+      "starts_with": "6361666600010000",
+      "reason": "file ends inside a block (cut short)"
+    },
+    {
+      "ext": ".gif",
+      "bytes": 21,
+      "starts_with": "042d2d0541460241",
+      "reason": "does not start like a gif file (cut short, or not that format)"
+    },
+    {
+      "ext": ".gif",
+      "bytes": 765,
+      "starts_with": "c42a2a1d2d2db241",
+      "reason": "does not start like a gif file (cut short, or not that format)"
+    },
+    {
+      "ext": ".gif",
+      "bytes": 51712,
+      "starts_with": "4749463837614001",
+      "reason": "file ends inside a block (cut short)"
+    },
+    {
+      "ext": ".gif",
+      "bytes": 52975,
+      "starts_with": "5193b1df00113d00",
+      "reason": "does not start like a gif file (cut short, or not that format)"
+    },
+    {
+      "ext": ".gif",
+      "bytes": 515228,
+      "starts_with": "5193a9ec03366701",
+      "reason": "does not start like a gif file (cut short, or not that format)"
+    }
+  ]
 }

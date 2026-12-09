@@ -7,7 +7,9 @@ For each format, two runs of the same ffmpeg command in a fresh folder:
             (so the writer certainly did not finish) and the file has bytes in it;
   finished: the same command with a shorter input, left to exit 0 (the file is whole).
 A good checker says BAD for every killed file and ok for every finished one.
-MKV is included on purpose: check_file has no rule for it, so a killed MKV passes.
+clip-flushed.mkv is a known miss, kept on purpose: with -flush_packets 1 ffmpeg writes each
+Matroska Cluster out whole, so a kill between two Clusters leaves a file of unknown size that is
+whole up to its last byte, and nothing in it says more should follow.
 Writes bench/results/killed-writers.json.
 """
 
@@ -30,6 +32,8 @@ from run_checkpoint import check_file  # noqa: E402
 VIDEO = ["-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30"]
 AUDIO = ["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000"]
 X264 = ["-c:v", "libx264", "-preset", "veryslow", "-pix_fmt", "yuv420p"]
+X264_FAST = ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p"]
+VP9 = ["-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "8", "-b:v", "2M"]
 # name, input, encoder args, seconds of input when killed, seconds when left to finish, kill delay
 CASES = [
     ("clip.mp4", VIDEO, X264, 60, 1, 2.0),
@@ -38,7 +42,9 @@ CASES = [
     ("clip.m4a", AUDIO, ["-c:a", "aac"], 36000, 2, 1.0),
     ("anim.gif", VIDEO, ["-c:v", "gif"], 60, 1, 1.5),
     ("tone.wav", AUDIO, ["-c:a", "pcm_s16le"], 36000, 2, 0.3),
-    ("clip.mkv", VIDEO, X264, 60, 1, 2.0),
+    ("clip.mkv", VIDEO, X264, 60, 1, 5.0),
+    ("clip.webm", VIDEO, VP9, 600, 1, 2.0),
+    ("clip-flushed.mkv", VIDEO, X264_FAST + ["-flush_packets", "1"], 600, 1, 2.0),
 ]
 
 

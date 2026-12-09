@@ -1,15 +1,15 @@
 {
-  "when": "2026-12-07 18:41",
+  "when": "2026-12-09 20:03",
   "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
-  "killed_files": 7,
-  "killed_files_flagged": 6,
-  "finished_files": 7,
+  "killed_files": 9,
+  "killed_files_flagged": 8,
+  "finished_files": 9,
   "finished_files_flagged": 0,
   "rows": {
     "clip.mp4": {
       "killed": {
         "writer_still_running_at_kill": true,
-        "bytes": 1835056,
+        "bytes": 1572912,
         "flagged": true,
         "reason": "no moov box (writer did not finish; file will not open)"
       },
@@ -23,7 +23,7 @@
     "clip-faststart.mp4": {
       "killed": {
         "writer_still_running_at_kill": true,
-        "bytes": 1835056,
+        "bytes": 1310768,
         "flagged": true,
         "reason": "no moov box (writer did not finish; file will not open)"
       },
@@ -37,7 +37,7 @@
     "clip.mov": {
       "killed": {
         "writer_still_running_at_kill": true,
-        "bytes": 107479076,
+        "bytes": 77594660,
         "flagged": true,
         "reason": "no moov box (writer did not finish; file will not open)"
       },
@@ -51,7 +51,7 @@
     "clip.m4a": {
       "killed": {
         "writer_still_running_at_kill": true,
-        "bytes": 2359340,
+        "bytes": 1310764,
         "flagged": true,
         "reason": "no moov box (writer did not finish; file will not open)"
       },
@@ -65,7 +65,7 @@
     "anim.gif": {
       "killed": {
         "writer_still_running_at_kill": true,
-        "bytes": 10223616,
+        "bytes": 8388608,
         "flagged": true,
         "reason": "file ends inside a block (cut short)"
       },
@@ -79,7 +79,7 @@
     "tone.wav": {
       "killed": {
         "writer_still_running_at_kill": true,
-        "bytes": 90177536,
+        "bytes": 75759616,
         "flagged": true,
         "reason": "RIFF size field was never filled in (writer did not finish)"
       },
@@ -93,15 +93,43 @@
     "clip.mkv": {
       "killed": {
         "writer_still_running_at_kill": true,
-        "bytes": 1572864,
-        "flagged": false,
-        "reason": "no end marker for this format; hash only"
+        "bytes": 2621440,
+        "flagged": true,
+        "reason": "Cluster runs past the end of the file (cut short)"
       },
       "finished": {
         "ffmpeg_exit": 0,
         "bytes": 335688,
         "flagged": false,
-        "reason": "no end marker for this format; hash only"
+        "reason": "complete"
+      }
+    },
+    "clip.webm": {
+      "killed": {
+        "writer_still_running_at_kill": true,
+        "bytes": 5505024,
+        "flagged": true,
+        "reason": "Cluster runs past the end of the file (cut short)"
+      },
+      "finished": {
+        "ffmpeg_exit": 0,
+        "bytes": 227743,
+        "flagged": false,
+        "reason": "complete"
+      }
+    },
+    "clip-flushed.mkv": {
+      "killed": {
+        "writer_still_running_at_kill": true,
+        "bytes": 109168643,
+        "flagged": false,
+        "reason": "complete"
+      },
+      "finished": {
+        "ffmpeg_exit": 0,
+        "bytes": 936206,
+        "flagged": false,
+        "reason": "complete"
       }
     }
   }

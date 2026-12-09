@@ -1,9 +1,9 @@
 {
-  "files": 15,
-  "whole_files_ok": 15,
-  "cuts_tested": 18781,
-  "cuts_caught": 18702,
-  "seconds": 1.01,
+  "files": 20,
+  "whole_files_ok": 20,
+  "cuts_tested": 50895,
+  "cuts_caught": 50791,
+  "seconds": 3.32,
   "rows": [
     {
       "file": "bundle.zip",
@@ -24,12 +24,33 @@
       "missed_at_lengths": []
     },
     {
+      "file": "clip-live.mkv",
+      "kind": "mkv",
+      "bytes": 3510,
+      "whole_file_ok": true,
+      "cuts_tested": 3509,
+      "cuts_caught": 3507,
+      "missed_at_lengths": [
+        2152,
+        3328
+      ]
+    },
+    {
+      "file": "clip.mkv",
+      "kind": "mkv",
+      "bytes": 3608,
+      "whole_file_ok": true,
+      "cuts_tested": 3607,
+      "cuts_caught": 3607,
+      "missed_at_lengths": []
+    },
+    {
       "file": "clip.mov",
       "kind": "mp4",
       "bytes": 4650,
       "whole_file_ok": true,
-      "cuts_tested": 430,
-      "cuts_caught": 430,
+      "cuts_tested": 4649,
+      "cuts_caught": 4649,
       "missed_at_lengths": []
     },
     {
@@ -39,6 +60,15 @@
       "whole_file_ok": true,
       "cuts_tested": 2859,
       "cuts_caught": 2859,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "clip.webm",
+      "kind": "webm",
+      "bytes": 3509,
+      "whole_file_ok": true,
+      "cuts_tested": 3508,
+      "cuts_caught": 3508,
       "missed_at_lengths": []
     },
     {
@@ -55,8 +85,8 @@
       "kind": "gif",
       "bytes": 3585,
       "whole_file_ok": true,
-      "cuts_tested": 429,
-      "cuts_caught": 429,
+      "cuts_tested": 3584,
+      "cuts_caught": 3584,
       "missed_at_lengths": []
     },
     {
@@ -105,6 +135,36 @@
       "missed_at_lengths": []
     },
     {
+      "file": "recorder.webm",
+      "kind": "webm",
+      "bytes": 5989,
+      "whole_file_ok": true,
+      "cuts_tested": 5988,
+      "cuts_caught": 5965,
+      "missed_at_lengths": [
+        310,
+        597,
+        797,
+        1060,
+        1265,
+        1525,
+        1822,
+        2083,
+        2285,
+        2545,
+        2791,
+        2998,
+        3209,
+        3456,
+        3649,
+        3935,
+        4161,
+        4389,
+        4612,
+        4928
+      ]
+    },
+    {
       "file": "records.json",
       "kind": "json",
       "bytes": 1231,
@@ -150,6 +210,15 @@
       "whole_file_ok": true,
       "cuts_tested": 240,
       "cuts_caught": 240,
+      "missed_at_lengths": []
+    },
+    {
+      "file": "tone.caf",
+      "kind": "caf",
+      "bytes": 8129,
+      "whole_file_ok": true,
+      "cuts_tested": 8128,
+      "cuts_caught": 8128,
       "missed_at_lengths": []
     },
     {

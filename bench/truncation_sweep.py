@@ -2,7 +2,7 @@
 
 Usage: python bench/truncation_sweep.py [--out bench/results/truncation-sweep.json]
 Every file in tests/fixtures is cut at every byte length when it is small (up to
-3000 bytes) and at 400 evenly spaced lengths plus the last 32 bytes otherwise.
+10,000 bytes) and at 400 evenly spaced lengths plus the last 32 bytes otherwise.
 """
 
 from __future__ import annotations
@@ -20,10 +20,11 @@ sys.path.insert(0, os.path.dirname(HERE))
 from run_checkpoint import check_file  # noqa: E402
 
 FIXTURES = os.path.join(os.path.dirname(HERE), "tests", "fixtures")
+EVERY_LENGTH_UP_TO = 10_000  # bytes; covers every fixture except tone.wav
 
 
 def cut_points(size: int) -> list:
-    if size <= 3000:
+    if size <= EVERY_LENGTH_UP_TO:
         return list(range(1, size))
     step = size / 400
     points = {max(1, int(i * step)) for i in range(400)}

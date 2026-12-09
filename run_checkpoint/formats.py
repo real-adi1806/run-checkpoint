@@ -42,7 +42,11 @@ _BY_EXTENSION = {
     ".heic": "heif", ".heif": "heif", ".avif": "heif", ".pdf": "pdf", ".zip": "zip", ".docx": "zip",
     ".xlsx": "zip", ".pptx": "zip", ".npz": "zip", ".epub": "zip", ".whl": "zip", ".jar": "zip",
     ".gz": "gzip", ".tgz": "gzip", ".json": "json", ".jsonl": "jsonl", ".ndjson": "jsonl",
+    ".mkv": "mkv", ".mka": "mkv", ".mk3d": "mkv", ".webm": "webm", ".caf": "caf",
 }
+
+_EBML_MAGIC = b"\x1a\x45\xdf\xa3"
+_CAF_MAGIC = b"caff\x00\x01\x00\x00"  # 'caff', version 1, flags 0
 
 
 def sniff(path: str, head: bytes) -> str:
@@ -63,6 +67,12 @@ def sniff(path: str, head: bytes) -> str:
         return "zip"
     if head.startswith(b"\x1f\x8b"):
         return "gzip"
+    if head.startswith(_EBML_MAGIC):
+        return "mkv"
+    if head.startswith(_CAF_MAGIC):
+        return "caf"
+    if head.startswith(b"fLaC"):
+        return "flac"  # known, so a FLAC named .caf or .wav is not taken for a cut file; no end marker
     ext = os.path.splitext(path)[1].lower()
     if ext in (".jsonl", ".ndjson"):
         return "jsonl"
@@ -364,10 +374,182 @@ def _jsonl(f, size: int) -> Verdict:
     return _ok("jsonl")
 
 
+def _caf(f, size: int) -> Verdict:
+    """Core Audio Format: chunks with 64-bit sizes, each of which must fit in the file.
+
+    A data chunk of size -1 runs to the end of the file. Apple ships whole files
+    written that way, so a cut inside such a data chunk cannot be seen here.
+    """
+    pos = 8
+    seen = set()
+    open_ended = False
+    while pos < size:
+        f.seek(pos)
+        ctype, length = struct.unpack(">4sq", _read_exact(f, 12))
+        name = ctype.decode("latin-1")
+        seen.add(ctype)
+        if length == -1 and ctype == b"data":
+            open_ended = True
+            break
+        if length < 0:
+            return _bad("caf", f"{name} chunk size is invalid")
+        if pos + 12 + length > size:
+            return _bad("caf", f"{name} chunk runs past the end of the file (cut short)")
+        pos += 12 + length
+        if length % 2 and pos < size:
+            f.seek(pos)
+            if f.read(1) == b"\x00":  # some writers pad odd chunks to even length, as RIFF does
+                pos += 1
+    if b"desc" not in seen or b"data" not in seen:
+        return _bad("caf", "no desc or data chunk (writer did not finish)")
+    if open_ended:
+        return _ok("caf", "data chunk has no size, so a cut inside it cannot be seen; hash only")
+    return _ok("caf")
+
+
+# Matroska and WebM: EBML elements, each an ID, a size, then the body.
+_EBML_ID, _SEGMENT, _CLUSTER, _DOCTYPE = 0x1A45DFA3, 0x18538067, 0x1F43B675, 0x4282
+_MKV_NAMES = {
+    _EBML_ID: "EBML header", _SEGMENT: "Segment", _CLUSTER: "Cluster", 0x114D9B74: "SeekHead",
+    0x1549A966: "Info", 0x1654AE6B: "Tracks", 0x1C53BB6B: "Cues", 0x1043A770: "Chapters",
+    0x1254C367: "Tags", 0x1941A469: "Attachments", 0xEC: "Void", 0xBF: "CRC-32",
+}
+# Elements that sit directly inside a Segment. Meeting one ends a Cluster of unknown size.
+_SEGMENT_CHILDREN = {_CLUSTER, 0x114D9B74, 0x1549A966, 0x1654AE6B, 0x1C53BB6B, 0x1043A770,
+                     0x1254C367, 0x1941A469}
+_BLOCKS = {0xA3, 0xA0, 0xAF}  # SimpleBlock, BlockGroup, EncryptedBlock
+
+
+def _ebml_element(f, pos: int):
+    """Read the element header at pos: (id, body size or None if unknown, header length)."""
+    f.seek(pos)
+    first = _read_exact(f, 1)[0]
+    id_len = 9 - first.bit_length() if first else 9
+    if id_len > 4:
+        raise ValueError("not an EBML element ID")
+    eid = int.from_bytes(bytes([first]) + _read_exact(f, id_len - 1), "big")
+    lead = _read_exact(f, 1)[0]
+    size_len = 9 - lead.bit_length() if lead else 9
+    if size_len > 8:
+        raise ValueError("not an EBML element size")
+    value = int.from_bytes(bytes([lead & (0xFF >> size_len)]) + _read_exact(f, size_len - 1), "big")
+    unknown = value == (1 << (7 * size_len)) - 1  # every size bit set: the writer did not know the size
+    return eid, None if unknown else value, id_len + size_len
+
+
+def _mkv_name(eid: int) -> str:
+    return _MKV_NAMES.get(eid, f"element 0x{eid:X}")
+
+
+class _Broken(Exception):
+    """A structural problem in the file; the message is the reason shown to the user."""
+
+
+def _matroska(f, size: int) -> Verdict:
+    kind = "mkv"
+    try:
+        _, length, head = _ebml_element(f, 0)
+        if _ebml_doctype(f, head, length or 0) == b"webm":
+            kind = "webm"
+        _mkv_walk(f, size)
+    except EOFError:
+        return _bad(kind, "file ends inside an element (cut short)")
+    except _Broken as exc:
+        return _bad(kind, str(exc))
+    except ValueError as exc:
+        return _bad(kind, f"could not parse: {exc}")
+    return _ok(kind)
+
+
+def _ebml_doctype(f, start: int, length: int) -> bytes:
+    pos, end = start, start + length
+    while pos < end:
+        eid, n, head = _ebml_element(f, pos)
+        if n is None:
+            raise ValueError("EBML header element of unknown size")
+        if eid == _DOCTYPE:
+            return _read_exact(f, n).rstrip(b"\x00")
+        pos += head + n
+    return b""
+
+
+def _mkv_walk(f, size: int) -> None:
+    """Top level: an EBML header, then a Segment (possibly several, chained)."""
+    pos, segments = 0, 0
+    while pos < size:
+        if segments:
+            f.seek(pos)
+            if f.read(4) != _EBML_MAGIC:
+                return  # bytes after a whole Segment that do not start a new one: not ours to judge
+        eid, length, head = _ebml_element(f, pos)
+        if eid not in (_EBML_ID, _SEGMENT):
+            raise _Broken(f"unexpected {_mkv_name(eid)} at the top level")
+        if length is None:
+            if eid != _SEGMENT:
+                raise _Broken("EBML header has unknown size")
+            pos = _mkv_segment(f, pos + head, size, live=True)
+        else:
+            end = pos + head + length
+            if end > size:
+                raise _Broken(f"{_mkv_name(eid)} says {end} bytes, file has {size} (cut short)")
+            if eid == _SEGMENT:
+                _mkv_segment(f, pos + head, end, live=False)
+            pos = end
+        segments += eid == _SEGMENT
+    if not segments:
+        raise _Broken("no Segment after the EBML header (writer did not finish)")
+
+
+def _mkv_segment(f, pos: int, end: int, live: bool) -> int:
+    """Walk the elements in a Segment and return where it ends.
+
+    live: the Segment has unknown size (a live writer, or one killed before it went
+    back to fill the size in), so it runs to the end of the file and every element
+    in it must be whole up to the last byte. A cut exactly between two elements
+    still looks whole.
+    """
+    clusters = 0
+    while pos < end:
+        eid, length, head = _ebml_element(f, pos)
+        if live and eid == _EBML_ID:
+            break  # a chained Segment starts here
+        clusters += eid == _CLUSTER
+        if length is None:
+            if eid != _CLUSTER:
+                raise _Broken(f"{_mkv_name(eid)} has unknown size")
+            pos = _mkv_live_cluster(f, pos + head, end)
+            continue
+        if pos + head + length > end:
+            where = "the file (cut short)" if live else "its Segment"
+            raise _Broken(f"{_mkv_name(eid)} runs past the end of {where}")
+        pos += head + length
+    if live and not clusters:
+        raise _Broken("no Cluster: the writer stopped before any media data")
+    return pos
+
+
+def _mkv_live_cluster(f, pos: int, end: int) -> int:
+    """Walk a Cluster of unknown size and return where it ends: at the next Segment-level element."""
+    blocks = 0
+    while pos < end:
+        eid, length, head = _ebml_element(f, pos)
+        if eid in _SEGMENT_CHILDREN or eid == _EBML_ID:
+            return pos
+        if length is None:
+            raise _Broken(f"{_mkv_name(eid)} of unknown size inside a Cluster")
+        if pos + head + length > end:
+            raise _Broken("a block runs past the end of the file (cut short)")
+        blocks += eid in _BLOCKS
+        pos += head + length
+    if not blocks:
+        raise _Broken("the last Cluster has no blocks (cut short)")
+    return pos
+
+
 _CHECKERS = {
     "png": _png, "jpeg": _jpeg, "gif": _gif, "webp": _riff, "wav": _riff, "avi": _riff,
     "riff": _riff, "mp4": _mp4, "pdf": _pdf, "zip": _zip, "gzip": _gzip,
-    "json": _json, "jsonl": _jsonl,
+    "json": _json, "jsonl": _jsonl, "mkv": _matroska, "caf": _caf,
 }
 
-SUPPORTED = tuple(sorted((set(_CHECKERS) - {"riff"}) | {"heif"}))
+SUPPORTED = tuple(sorted((set(_CHECKERS) - {"riff"}) | {"heif", "webm"}))

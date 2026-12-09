@@ -168,5 +168,135 @@ class PdfEarlyEofTests(unittest.TestCase):
         self.assertTrue(self.check_bytes(data).ok)
 
 
+# How the Matroska, WebM and CAF fixtures were made (ffmpeg 9.0.2):
+#   clip.mkv       ffmpeg -f lavfi -i testsrc2=size=64x48:rate=10 -t 1 -c:v libx264 -preset veryfast
+#                  -pix_fmt yuv420p -g 5 -cluster_time_limit 200 clip.mkv
+#   clip.webm      the same input, -c:v libvpx-vp9 -b:v 50k -g 5 -cluster_time_limit 200 clip.webm
+#   clip-live.mkv  the clip.mkv command writing to a pipe (-f matroska - > clip-live.mkv), so the
+#                  Segment size is never filled in, as a live writer leaves it
+#   recorder.webm  1.6 s of a 64x48 canvas recorded with MediaRecorder (VP8) in headless Chromium 151:
+#                  Segment and Cluster sizes are both unknown
+#   tone.caf       ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000 -t 0.5 -c:a pcm_s16le tone.caf
+MATROSKA = ("clip.mkv", "clip.webm", "clip-live.mkv", "recorder.webm")
+RECORDER_CLUSTER_BODY = 136  # recorder.webm: first byte after its only Cluster header
+RECORDER_BLOCK_EDGE = 597  # recorder.webm: where its third BlockGroup starts
+
+
+def _unfill_segment_size(data):
+    """Set the Segment size to 'unknown', as ffmpeg leaves it until the run ends."""
+    at = data.index(b"\x18\x53\x80\x67") + 4
+    assert data[at] == 0x01, "fixture should use an 8-byte Segment size"
+    return data[:at] + b"\x01" + b"\xff" * 7 + data[at + 8:]
+
+
+class MatroskaTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def check(self, name, data):
+        path = os.path.join(self.tmp.name, name)
+        write(path, data)
+        return check_file(path)
+
+    def test_kind_comes_from_the_doctype(self):
+        for name, kind in (("clip.mkv", "mkv"), ("clip.webm", "webm"), ("recorder.webm", "webm")):
+            with self.subTest(name=name):
+                self.assertEqual(check_file(os.path.join(FIXTURES, name)).kind, kind)
+
+    def test_cut_at_10_50_90_percent_and_in_the_last_bytes_fails(self):
+        for name in MATROSKA:
+            data = read(os.path.join(FIXTURES, name))
+            size = len(data)
+            for n in (size // 10, size // 2, size * 9 // 10, size - 3, size - 2, size - 1):
+                with self.subTest(name=name, length=n):
+                    verdict = self.check("cut-" + name, data[:n])
+                    self.assertFalse(verdict.ok, f"{name} cut to {n} of {size} passed")
+
+    def test_writer_killed_before_filling_in_the_segment_size_is_caught(self):
+        # What ffmpeg leaves on SIGKILL: Segment size still unknown, last Cluster half written.
+        for name in ("clip.mkv", "clip.webm"):
+            data = _unfill_segment_size(read(os.path.join(FIXTURES, name)))
+            last_cluster = data.rindex(b"\x1f\x43\xb6\x75")
+            with self.subTest(name=name):
+                verdict = self.check(name, data[:last_cluster + 40])
+                self.assertFalse(verdict.ok)
+                self.assertIn("Cluster runs past the end of the file", verdict.reason)
+
+    def test_writer_killed_before_any_cluster_is_caught(self):
+        data = _unfill_segment_size(read(os.path.join(FIXTURES, "clip.mkv")))
+        first_cluster = data.index(b"\x1f\x43\xb6\x75")
+        verdict = self.check("header-only.mkv", data[:first_cluster])
+        self.assertFalse(verdict.ok)
+        self.assertIn("no Cluster", verdict.reason)
+
+    def test_recorder_cut_inside_a_block_or_after_the_cluster_header_fails(self):
+        data = read(os.path.join(FIXTURES, "recorder.webm"))
+        for n in (RECORDER_CLUSTER_BODY, RECORDER_BLOCK_EDGE + 50):
+            with self.subTest(length=n):
+                self.assertFalse(self.check("rec.webm", data[:n]).ok)
+
+    def test_known_limit_a_live_file_cut_between_elements_looks_whole(self):
+        # Sizes are unknown, so nothing says more should follow. The README lists this limit.
+        unfilled = _unfill_segment_size(read(os.path.join(FIXTURES, "clip.mkv")))
+        recorder = read(os.path.join(FIXTURES, "recorder.webm"))
+        self.assertTrue(self.check("a.mkv", unfilled).ok)
+        self.assertTrue(self.check("b.mkv", unfilled[:unfilled.rindex(b"\x1f\x43\xb6\x75")]).ok)
+        self.assertTrue(self.check("c.webm", recorder[:RECORDER_BLOCK_EDGE]).ok)
+
+    def test_two_files_joined_end_to_end_pass(self):
+        live = read(os.path.join(FIXTURES, "clip-live.mkv"))
+        sized = read(os.path.join(FIXTURES, "clip.mkv"))
+        self.assertTrue(self.check("joined.mkv", sized + live).ok)
+        self.assertTrue(self.check("joined2.mkv", live + sized).ok)
+
+    def test_mkv_name_without_matroska_bytes_fails(self):
+        verdict = self.check("clip.mkv", b"not a video at all")
+        self.assertFalse(verdict.ok)
+        self.assertIn("does not start like a mkv", verdict.reason)
+
+
+class CafTests(unittest.TestCase):
+    """Regression: 16 whole CAF files named .wav were flagged as cut short."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.data = read(os.path.join(FIXTURES, "tone.caf"))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def check(self, name, data):
+        path = os.path.join(self.tmp.name, name)
+        write(path, data)
+        return check_file(path)
+
+    def test_caf_named_wav_is_checked_as_caf(self):
+        verdict = self.check("ping.wav", self.data)
+        self.assertTrue(verdict.ok, verdict.reason)
+        self.assertEqual(verdict.kind, "caf")
+        self.assertFalse(self.check("ping.wav", self.data[:-10]).ok)
+
+    def test_data_size_of_minus_one_runs_to_the_end(self):
+        at = self.data.index(b"data")
+        verdict = self.check("live.caf", self.data[:at + 4] + struct.pack(">q", -1) + self.data[at + 12:])
+        self.assertTrue(verdict.ok, verdict.reason)
+        self.assertIn("cannot be seen", verdict.reason)
+
+    def test_pad_byte_after_an_odd_chunk_is_allowed(self):
+        tail = b"info" + struct.pack(">q", 5) + b"abcde"
+        free = b"free" + struct.pack(">q", 4) + b"\x00" * 4
+        self.assertTrue(self.check("a.caf", self.data + tail + b"\x00" + free).ok)
+        self.assertTrue(self.check("b.caf", self.data + tail + b"\x00").ok)
+        self.assertFalse(self.check("c.caf", self.data + tail[:-2]).ok)
+
+    def test_flac_named_caf_is_not_taken_for_a_cut_file(self):
+        verdict = self.check("announce.caf", b"fLaC\x00\x00\x00\x22" + b"\x00" * 40)
+        self.assertTrue(verdict.ok)
+        self.assertEqual(verdict.kind, "flac")
+
+
 if __name__ == "__main__":
     unittest.main()

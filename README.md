@@ -16,9 +16,9 @@ pip install git+https://github.com/real-adi1806/run-checkpoint
 
 Needs Python 3.9 or newer and nothing else (standard library only). Tested on macOS; the CI
 workflow runs the tests on Ubuntu and macOS. The shell resume script needs a POSIX shell.
-Windows is not supported yet: several processes appending to one ledger rely on POSIX append
-writes (the Windows C runtime seeks, then writes), and `atomic_path` calls fsync on a read-only
-file descriptor, which Windows refuses.
+Windows is untested and probably does not work yet: several processes appending to one ledger
+rely on POSIX append writes, and `atomic_path` calls fsync on a read-only file descriptor, which
+Windows is documented to refuse.
 
 ## Demo: a real `kill -9`
 
@@ -126,7 +126,7 @@ Clusters, and 23 are a WebM recorded by a browser's MediaRecorder cut between tw
 step is recorded, the hash in the ledger catches those.
 
 **False alarms** ([`bench/real_files_sweep.py`](bench/real_files_sweep.py), [results](bench/results/real-files-sweep.json), run over `/System/Library /Applications
-/opt/homebrew` on macOS, up to 3,000 files per extension): 6 of 15,616 shipped files were flagged.
+/opt/homebrew` on macOS with `--per-ext 3000`, up to 3,000 files per extension): 6 of 15,616 shipped files were flagged.
 On the 14,475 files with the extensions checked before CAF was added, flagged files went from 21
 to 5. The other 16 were whole CAF audio files named `.wav`; a file whose first bytes name a format
 is now checked as that format, so they pass. The 1,141 `.caf` files are new to the sweep. All 6
@@ -264,7 +264,7 @@ python -m unittest discover -s tests     # 65 tests, a few seconds
 No linter or formatter is configured. CI runs the same test command on Ubuntu with Python 3.9,
 3.12 and 3.13, and on macOS with Python 3.12 and 3.13.
 
-They include a job killed with SIGKILL in the middle of a step and restarted, every test file cut
+The tests include a job killed with SIGKILL in the middle of a step and restarted, every test file cut
 at five points, torn and edited ledger lines, and four processes writing one ledger at once.
 
 ## Licence

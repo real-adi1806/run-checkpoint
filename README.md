@@ -14,8 +14,11 @@ no broken frame behind (median of 3 runs, [`examples/results/kill-and-resume.jso
 pip install git+https://github.com/real-adi1806/run-checkpoint
 ```
 
-Needs Python 3.9 or newer and nothing else (standard library only). Tested on macOS; the shell
-resume script needs a POSIX shell. Windows was not tested.
+Needs Python 3.9 or newer and nothing else (standard library only). Tested on macOS; the CI
+workflow runs the tests on Ubuntu and macOS. The shell resume script needs a POSIX shell.
+Windows is not supported yet: several processes appending to one ledger rely on POSIX append
+writes (the Windows C runtime seeks, then writes), and `atomic_path` calls fsync on a read-only
+file descriptor, which Windows refuses.
 
 ## Demo: a real `kill -9`
 
@@ -108,18 +111,32 @@ killed with SIGKILL after 5 answers while the 6th call was in flight, one run ea
 The demo made 23 model calls in total, counting the two killed in flight.
 
 **Half-written files from a real writer** ([`bench/killed_writers.py`](bench/killed_writers.py)): ffmpeg was killed with
-SIGKILL while still writing each file. `check` flagged 6 of 7: MP4, MP4 with faststart, MOV, M4A,
-GIF and WAV. It missed the MKV, because it has no rule for MKV. The same 7 commands, given 1 or 2 s of input instead of 60 s or more and left to
-finish, produced 7 files, and none was flagged ([`bench/results/killed-writers.json`](bench/results/killed-writers.json)).
+SIGKILL while still writing each file. `check` flagged 8 of 9: MP4, MP4 with faststart, MOV, M4A,
+GIF, WAV, MKV and WebM. It missed an MKV written with `-flush_packets 1`. That setting makes ffmpeg
+write each Matroska Cluster out whole, so the kill landed between two Clusters and the file was
+whole up to its last byte. The same 9 commands, given 1 or 2 s of input instead of 60 s or more and
+left to finish, produced 9 files, and none was flagged
+([`bench/results/killed-writers.json`](bench/results/killed-writers.json)).
 
-**Cut at many lengths** ([`bench/truncation_sweep.py`](bench/truncation_sweep.py), [results](bench/results/truncation-sweep.json)): 15 test files cut short at 18,781
-lengths (files up to 3,000 bytes at every length, larger ones at 400 evenly spaced lengths plus the last 32 bytes); 18,702 were caught. All 79 misses are a JSONL file cut exactly at a line break, which is
-a valid shorter file; the hash in the ledger catches those.
+**Cut at many lengths** ([`bench/truncation_sweep.py`](bench/truncation_sweep.py), [results](bench/results/truncation-sweep.json)): 20 test files cut short at 50,895
+lengths (files up to 10,000 bytes at every length; the one larger file at 400 evenly spaced lengths
+plus the last 32 bytes); 50,791 were caught. Each of the 104 misses leaves a valid shorter file:
+79 are a JSONL file cut exactly at a line break, 2 are an MKV written to a pipe cut between two
+Clusters, and 23 are a WebM recorded by a browser's MediaRecorder cut between two blocks. Once a
+step is recorded, the hash in the ledger catches those.
 
 **False alarms** ([`bench/real_files_sweep.py`](bench/real_files_sweep.py), [results](bench/results/real-files-sweep.json), run over `/System/Library /Applications
-/opt/homebrew` on macOS, up to 3,000 files per extension): 21 of 14,475 shipped files were
-flagged. Checked by hand: 16 are CoreAudio files named `.wav`, 4 are data files named `.gif`, and 1
-is a GIF that really does stop in the middle of a block.
+/opt/homebrew` on macOS, up to 3,000 files per extension): 6 of 15,616 shipped files were flagged.
+On the 14,475 files with the extensions checked before CAF was added, flagged files went from 21
+to 5. The other 16 were whole CAF audio files named `.wav`; a file whose first bytes name a format
+is now checked as that format, so they pass. The 1,141 `.caf` files are new to the sweep. All 6
+left break the format their name or header claims, checked by hand with `--list`:
+
+- 4 are data files from a Perl module, named `.gif`, with no GIF header at all.
+- 1 GIF stops inside its image data: the last sub-block says 130 bytes and 28 are left, with no trailer.
+- 1 CAF has 4 bytes after its last chunk, too few to be a chunk (its data size is 4 bytes short).
+
+The folders held no MKV or WebM files, so this sweep does not measure false alarms on those.
 
 **Overhead** ([`bench/overhead.py`](bench/overhead.py), [results](bench/results/overhead.json), 200 steps of 512 KB each): `mark()` takes 0.30 ms
 (median) with the default fsync and 4.3 ms with `fsync="full"`. Checking all 200 steps on
@@ -188,9 +205,13 @@ files are still whole. Luigi writes outputs atomically but only checks that they
    step exited cleanly. Most checks look for the format's own end marker or structure: PNG (to
    IEND, with chunk checksums), JPEG, GIF, MP4/MOV/M4A (box sizes, the `moov` box, and sample
    offsets that stay inside the file), HEIC/AVIF, ZIP (and DOCX, XLSX, NPZ, wheels), gzip, JSON
-   and JSONL. WebP, WAV and AVI only get the length check in their RIFF header. PDF needs the last
-   `%%EOF` to close the file, and a linearized PDF must reach the length it states. Other formats
-   are checked for being non-empty; the hash does the rest.
+   and JSONL. MKV and WebM: a Segment of known size must fit in the file; a Segment of unknown
+   size (a live writer, or one killed before it filled the size in) must end on a whole element,
+   and a last Cluster of unknown size must hold a block. CAF: every chunk must fit. WebP, WAV and
+   AVI only get the length check in their RIFF header. PDF needs the last `%%EOF` to close the
+   file, and a linearized PDF must reach the length it states. The first bytes pick the check, so
+   a CAF named `.wav` is checked as CAF. Other formats are checked for being non-empty; the hash
+   does the rest.
 4. **Atomic writes.** `write_bytes`, `write_text`, `write_json` and `atomic_path` write to a temp
    name next to the target, fsync it, then rename it into place, so a crash leaves either the old
    file or the new one.
@@ -213,8 +234,16 @@ CLI: `run`, `status`, `verify`, `check`, `forget`.
 - It redoes damaged steps; it does not keep a cache to restore them from (DVC does).
 - Full hashing reads every recorded output on every start. For many large outputs use
   `verify="size"` (size plus format check).
-- Format checks know the formats listed above. A killed MKV passes `check` (measured). A JSONL or
-  text file cut at a line break looks whole; the ledger hash still catches it.
+- Format checks know the formats listed above. A JSONL or text file cut at a line break looks
+  whole; the ledger hash still catches it.
+- An MKV or WebM of unknown size cut exactly between two elements looks whole, because nothing in
+  it says more should follow. Browser recordings, pipe output and files from a killed ffmpeg all
+  have unknown size. A killed ffmpeg is still caught when the kill lands inside a Cluster, as in
+  the kill test; with `-flush_packets 1` it lands between Clusters and is missed. The cut test
+  misses 25 such cuts.
+- A CAF whose data chunk size is -1 runs to the end of the file, so a cut inside that chunk passes
+  (with a note). 501 of the 1,141 shipped CAF files in the sweep are written that way, so flagging
+  it would flag whole files.
 - Tested with SIGKILL on macOS (APFS), Python 3.9, 3.10, 3.12, 3.13, 3.14 and 3.15. A real power
   cut was not tested. On macOS the default fsync does not flush the drive's own cache; use
   `fsync="full"` for that (4.3 ms per step here). Either way a lost write is caught by the hash
@@ -222,17 +251,18 @@ CLI: `run`, `status`, `verify`, `check`, `forget`.
 - `resume.sh` stores the full command line, and the CLI ledger keeps up to 300 characters of the
   parent command. A secret passed as an argument would be written to disk, so pass secrets in
   environment variables.
-- `resume.sh` needs a POSIX shell. Windows was not tested.
+- `resume.sh` needs a POSIX shell. Windows is not supported (see Install).
 
 ## Development
 
 ```sh
 git clone https://github.com/real-adi1806/run-checkpoint
 cd run-checkpoint
-python -m unittest discover -s tests     # 53 tests, a few seconds
+python -m unittest discover -s tests     # 65 tests, a few seconds
 ```
 
-No linter or formatter is configured. CI runs the same test command on Linux with Python 3.9, 3.12 and 3.13.
+No linter or formatter is configured. CI runs the same test command on Ubuntu with Python 3.9,
+3.12 and 3.13, and on macOS with Python 3.12 and 3.13.
 
 They include a job killed with SIGKILL in the middle of a step and restarted, every test file cut
 at five points, torn and edited ledger lines, and four processes writing one ledger at once.

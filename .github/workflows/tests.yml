@@ -6,11 +6,18 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest]
         python-version: ["3.9", "3.12", "3.13"]
+        exclude:
+          # Python 3.9 builds for the arm64 macOS runners are not guaranteed; 3.9 is covered on Ubuntu.
+          - os: macos-latest
+            python-version: "3.9"
+    # Windows is left out: the ledger relies on POSIX append writes and atomic_path fsyncs a
+    # read-only descriptor, which Windows refuses. See "Install" in the README.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
